@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>Nano ESP32 · Local key test</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0;background:#f4f8fa;color:#123447;font:17px/1.55 'Segoe UI',system-ui,sans-serif}
+  main {width:min(640px,90%);margin:8vh auto}
+  header {display:flex;align-items:center;gap:12px;color:#006664;font-weight:650}
+  svg {width:46px;height:46px}
+  h1 {font-size:clamp(32px,6vw,46px);line-height:1.15;letter-spacing:-.04em;margin:24px 0 12px}
+  section {background:white;border:1px solid #c6d7de;border-radius:14px;padding:24px;margin:24px 0}
+  h2 {font-size:19px;margin:0 0 8px}
+  p {margin:0 0 16px}
+  p:last-child {margin-bottom:0}
+  button {font:inherit;font-weight:650;padding:11px 18px;color:white;background:#006460;border:none;cursor:pointer;border-radius:7px}
+  button:hover {background:#004440}
+  button:disabled {background:#e0e9ec;color:#435962;cursor:default}
+  button:focus-visible {outline:3px solid #246ec1;outline-offset:4px}
+  #actions {display:flex;gap:12px;flex-wrap:wrap}
+  #result {margin-top:20px;padding:14px 16px;border-left:4px solid #276ec6;background:#eef5fd;overflow-wrap:anywhere}
+  #result[data-state="pass"] {border-color:#00734e;background:#e5f7ef}
+  #result[data-state="error"] {border-color:#b33535;background:#fff1ef}
+  footer {color:#46616e;font-size:15px}
+</style>
+<main>
+  <header>
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+      <path d="M16 15V3h16v12M21 7v4m6-4v4"/>
+      <rect x="10" y="15" width="28" height="30" rx="6" fill="#d7efeb"/>
+      <circle cx="24" cy="30" r="7" fill="white"/><circle cx="24" cy="30" r="2" fill="currentColor"/>
+    </svg>
+    Arduino Nano ESP32
+  </header>
+  <h1>Test your USB key</h1>
+  <p>Connect the Nano and choose <b>Security key</b> in the Windows prompt. Enter the key PIN only in Windows Security. Press and release the ELEGOO button each time the LED flashes blue.</p>
+  <section>
+    <h2>Local WebAuthn test</h2>
+    <p>Register once, then sign a fresh challenge. To test persistence, unplug and reconnect the Nano between the two steps.</p>
+    <div id="actions">
+      <button id="create">1. Register test key</button>
+      <button id="verify" disabled>2. Verify signature</button>
+    </div>
+    <div id="result" role="status" aria-live="polite">Ready to register a test credential.</div>
+  </section>
+  <footer>
+    <p>First time? Use Windows Settings → Accounts → Sign-in options → Security key → Manage to set a separate test PIN. If asked to touch the key, press the button.</p>
+    <p>This page uses localhost. It saves the public key, credential ID and counter in this browser. No account or internet connection is needed. Windows sign-in stays unchanged.</p>
+  </footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const slot = "nano07-lab-v1";
+const enc = new TextEncoder();
+const bytes = x => new Uint8Array(x);
+const sha = async x => bytes(await crypto.subtle.digest("SHA-256",x));
+const b64 = x => btoa(String.fromCharCode(...bytes(x))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+const same = (a,b) => a.length === b.length && a.every((v,i) => v===b[i]);
+function check(ok,detail) { if (!ok) throw new Error(detail); }
+function say(message,state='') {
+  $('result').textContent=message;
+  $('result').dataset.state=state;
+}
+// ES256 in WebAuthn is DER. Web Crypto expects 32-byte r followed by 32-byte s.
+function rawSignature(der) {
+  const s=bytes(der), raw=new Uint8Array(64);
+  const bad='Invalid signature encoding.';
+  check(s.length>=8 && s[0]===48 && s[1]===s.length-2,bad);
+  let p=2;
+  for (let k=0;k<2;k++) {
+    check(s[p++]===2,bad);
+    let n=s[p++];
+    check(n>=1 && n<=33 && p+n<=s.length && !(s[p]&128),bad);
+    if (n>1 && s[p]===0) {check(s[p+1]&128,bad); p++; n--;}
+    check(n<=32,bad);
+    raw.set(s.subarray(p,p+n),32*(k+1)-n);
+    p+=n;
+  }
+  check(p===s.length,bad);
+  return raw;
+}
+async function validate(response,auth,challenge,kind) {
+  const data=JSON.parse(new TextDecoder().decode(response.clientDataJSON));
+  check(data.type===kind && data.origin===location.origin && data.challenge===b64(challenge) &&
+    !data.crossOrigin,'The origin or challenge did not match.');
+  check(auth.length>=37 && same(auth.slice(0,32),await sha(enc.encode('localhost'))),'Site ID mismatch.');
+  check((auth[32]&5)===5,'The key did not confirm both PIN verification and user presence.');
+  return new DataView(auth.buffer,auth.byteOffset).getUint32(33);
+}
+let saved=null;
+async function register(challenge) {
+  const credential=await navigator.credentials.create({publicKey:{
+    challenge,timeout:90000, rp:{name:"Nano USB test",id:"localhost"},
+    user:{id:enc.encode("nano07-local-demo"),name:"Nano demo",displayName:"Nano demo"},
+    pubKeyCredParams:[{type:"public-key",alg:-7}],attestation:"none",hints:["security-key"],
+    authenticatorSelection:{authenticatorAttachment:"cross-platform",userVerification:"required",
+      residentKey:"required",requireResidentKey:true}
+  }});
+  const response=credential.response;
+  const count=await validate(response,bytes(response.getAuthenticatorData()),challenge,"webauthn.create");
+  check(response.getPublicKeyAlgorithm()===-7 && response.getPublicKey(),'Expected a P-256 public key.');
+  saved={id:Array.from(bytes(credential.rawId)),key:Array.from(bytes(response.getPublicKey())),count};
+  localStorage.setItem(slot,JSON.stringify(saved));
+  say('Test credential registered. Select Verify signature to check a new challenge.', 'pass');
+}
+async function verify(challenge) {
+  const credential=await navigator.credentials.get({publicKey:{
+    rpId:"localhost",challenge,timeout:90000,userVerification:"required",hints:["security-key"],
+    allowCredentials:[{type:"public-key",id:bytes(saved.id),transports:["usb"]}]
+  }});
+  check(same(bytes(credential.rawId),saved.id),'Unexpected credential ID.');
+  const response=credential.response, auth=bytes(response.authenticatorData);
+  const count=await validate(response,auth,challenge,"webauthn.get");
+  const signed=new Uint8Array(auth.length+32);
+  signed.set(auth); signed.set(await sha(response.clientDataJSON),auth.length);
+  const pub=await crypto.subtle.importKey("spki",bytes(saved.key),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  check(await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},pub,rawSignature(response.signature),signed),
+    'Signature verification failed.');
+  check(count>saved.count,'The signature counter did not advance.');
+  saved.count=count;
+  localStorage.setItem(slot,JSON.stringify(saved));
+  say('Signature verified. Windows reported user verification and a button press. Counter '+count+'.','pass');
+}
+async function run(action) {
+  $('create').disabled=$('verify').disabled=true;
+  say('Follow the Windows Security prompt. Press the button when the LED flashes blue.');
+  try { await action(crypto.getRandomValues(new Uint8Array(32))); }
+  catch (e) {
+    say(e.name==='NotAllowedError' ? 'No approval received. Check the USB cable and key PIN setup, then retry and select Security key.' : e.message,'error');
+  } finally {
+    $('create').disabled=false;
+    $('verify').disabled=!saved;
+  }
+}
+if (location.hostname!=='localhost' || !window.PublicKeyCredential || !window.isSecureContext || window.top!==window.self) {
+  $('create').disabled=true;
+  say('Launch test_key.py and use its localhost address in Microsoft Edge or Chrome.','error');
+} else {
+  try {saved=JSON.parse(localStorage.getItem(slot));} catch {}
+  if (saved) {
+    $('verify').disabled=false;
+    say('A test public key is saved. Select Verify signature to test it again.');
+  }
+  $('create').onclick=()=>run(register);
+  $('verify').onclick=()=>run(verify);
+}
+</script>
+</html>

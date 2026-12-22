@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="820" viewBox="0 0 1240 820" role="img" aria-labelledby="title desc">
+  <title id="title">07 · Nano ESP32 USB security key wiring</title>
+  <desc id="desc">Top view, USB-C at the top. Run D6, GPIO9, to S. Run 3V3 to the middle pin of the ELEGOO button. Run GND to the minus pin. The module includes a 10 kiloohm pull-up resistor. Leave VBUS disconnected.</desc>
+  <defs>
+    <g id="pad">
+      <circle r="9" fill="#e3bf73"/>
+      <circle r="5" fill="#072e38"/>
+    </g>
+    <g id="socket">
+      <circle r="13" fill="#fff"/>
+      <circle r="10" fill="currentColor"/>
+      <circle r="4" fill="#fff"/>
+    </g>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.15" fill="#dce6eb"/>
+    </pattern>
+  </defs>
+  <rect width="1240" height="820" fill="#f8fbfc"/>
+  <rect y="101" width="1240" height="663" fill="url(#grid)"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#122f3c">
+    <text x="53" y="62" font-size="36" font-weight="bold">USB security key</text>
+    <text x="1185" y="59" font-size="21" text-anchor="end" font-weight="bold" fill="#305761">07   /   NANO ESP32   +   ELEGOO BUTTON</text>
+    <path d="M52 98H1188M52 765H1188" stroke="#c6d6dd" stroke-width="2"/>
+    <!-- Nano, component side up. Header positions follow the ABX00083 pinout. -->
+    <rect x="125" y="212" width="292" height="527" rx="19" fill="#006165" stroke="#04454b" stroke-width="3"/>
+    <rect x="218" y="186" width="106" height="77" rx="12" fill="#c6d3d9" stroke="#526c77" stroke-width="3"/>
+    <rect x="226" y="191" width="90" height="12" rx="6" fill="#213d4b"/>
+    <text x="271" y="238" font-size="20" font-weight="bold" text-anchor="middle">USB-C</text>
+    <g font-family="Consolas, monospace" font-size="19" fill="#eafafa">
+    <use xlink:href="#pad" x="151" y="248"/><text x="174" y="254" text-anchor="start">D13</text>
+    <rect x="168" y="267" width="52" height="28" rx="5" fill="#fff5cb"/><text x="194" y="287" text-anchor="middle" fill="#103846" font-weight="bold">3V3</text>
+    <use xlink:href="#pad" x="151" y="314"/><text x="174" y="320" text-anchor="start">B0</text>
+    <use xlink:href="#pad" x="151" y="347"/><text x="174" y="353" text-anchor="start">A0</text>
+    <use xlink:href="#pad" x="151" y="380"/><text x="174" y="386" text-anchor="start">A1</text>
+    <use xlink:href="#pad" x="151" y="413"/><text x="174" y="419" text-anchor="start">A2</text>
+    <use xlink:href="#pad" x="151" y="446"/><text x="174" y="452" text-anchor="start">A3</text>
+    <use xlink:href="#pad" x="151" y="479"/><text x="174" y="485" text-anchor="start">A4</text>
+    <use xlink:href="#pad" x="151" y="512"/><text x="174" y="518" text-anchor="start">A5</text>
+    <use xlink:href="#pad" x="151" y="545"/><text x="174" y="551" text-anchor="start">A6</text>
+    <use xlink:href="#pad" x="151" y="578"/><text x="174" y="584" text-anchor="start">A7</text>
+    <use xlink:href="#pad" x="151" y="611"/><text x="174" y="617" text-anchor="start">VBUS</text>
+    <use xlink:href="#pad" x="151" y="644"/><text x="174" y="650" text-anchor="start">B1</text>
+    <use xlink:href="#pad" x="151" y="677"/><text x="174" y="683" text-anchor="start">GND</text>
+    <use xlink:href="#pad" x="151" y="710"/><text x="174" y="716" text-anchor="start">VIN</text>
+    <use xlink:href="#pad" x="391" y="248"/><text x="367" y="254" text-anchor="end">D12</text>
+    <use xlink:href="#pad" x="391" y="281"/><text x="367" y="287" text-anchor="end">D11</text>
+    <use xlink:href="#pad" x="391" y="314"/><text x="367" y="320" text-anchor="end">D10</text>
+    <use xlink:href="#pad" x="391" y="347"/><text x="367" y="353" text-anchor="end">D9</text>
+    <use xlink:href="#pad" x="391" y="380"/><text x="367" y="386" text-anchor="end">D8</text>
+    <use xlink:href="#pad" x="391" y="413"/><text x="367" y="419" text-anchor="end">D7</text>
+    <rect x="322" y="432" width="52" height="28" rx="5" fill="#fff5cb"/><text x="348" y="452" text-anchor="middle" fill="#103846" font-weight="bold">D6</text>
+    <use xlink:href="#pad" x="391" y="479"/><text x="367" y="485" text-anchor="end">D5</text>
+    <use xlink:href="#pad" x="391" y="512"/><text x="367" y="518" text-anchor="end">D4</text>
+    <use xlink:href="#pad" x="391" y="545"/><text x="367" y="551" text-anchor="end">D3</text>
+    <use xlink:href="#pad" x="391" y="578"/><text x="367" y="584" text-anchor="end">D2</text>
+    <rect x="322" y="597" width="52" height="28" rx="5" fill="#fff5cb"/><text x="348" y="617" text-anchor="middle" fill="#103846" font-weight="bold">GND</text>
+    <use xlink:href="#pad" x="391" y="644"/><text x="367" y="650" text-anchor="end">RST</text>
+    <use xlink:href="#pad" x="391" y="677"/><text x="367" y="683" text-anchor="end">RX</text>
+    <use xlink:href="#pad" x="391" y="710"/><text x="367" y="716" text-anchor="end">TX</text>
+    </g>
+    <g text-anchor="middle">
+      <rect x="231" y="327" width="80" height="215" rx="6" fill="#cbd9da" stroke="#8aa8aa" stroke-width="2"/>
+      <g transform="translate(271 434) rotate(-90)">
+        <text y="-2" font-size="22" font-weight="bold">Nano ESP32</text>
+        <text y="21" font-family="Consolas, monospace" font-size="17" letter-spacing="1">ABX00083</text>
+      </g>
+      <text x="271" y="691" font-size="15" font-weight="bold" fill="#e0f2ed" letter-spacing="1">TOP VIEW</text>
+    </g>
+    <!-- Module header shown by function. Match markings if the board is rotated. -->
+    <rect x="672" y="368" width="348" height="300" rx="20" fill="#233846" stroke="#102735" stroke-width="3"/>
+    <rect x="716" y="372" width="260" height="42" rx="9" fill="#0d202d"/>
+    <g text-anchor="middle" fill="white" font-weight="bold">
+      <text x="756" y="444" font-size="25">S</text>
+      <text x="846" y="442" font-size="17">CENTER</text>
+      <text x="936" y="445" font-size="29">−</text>
+      <rect x="769" y="465" width="154" height="144" rx="12" fill="#c0cbce" stroke="#718896" stroke-width="3"/>
+      <g fill="#617784">
+        <circle cx="785" cy="481" r="6"/><circle cx="907" cy="481" r="6"/>
+        <circle cx="785" cy="593" r="6"/><circle cx="907" cy="593" r="6"/>
+      </g>
+      <circle cx="846" cy="537" r="58" fill="#101f29"/>
+      <circle cx="846" cy="537" r="47" fill="#364c59" stroke="#496372" stroke-width="3"/>
+      <text x="846" y="544" font-size="18" letter-spacing="1">PRESS</text>
+      <text x="846" y="646" font-size="19">ELEGOO button</text>
+    </g>
+    <!-- Continuous, separate nets. Endpoint holes match the pin map. -->
+    <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M151 281H81Q63 281 63 263V166Q63 148 81 148H828Q846 148 846 166V392" stroke="#cf3339"/>
+      <path d="M391 446H539Q557 446 557 428V325Q557 307 575 307H738Q756 307 756 325V392" stroke="#1566c8"/>
+      <path d="M391 611H523Q541 611 541 629V704Q541 722 559 722H1145Q1163 722 1163 704V257Q1163 239 1145 239H954Q936 239 936 257V392" stroke="#253944"/>
+    </g>
+    <g color="#cf3339"><use xlink:href="#socket" x="151" y="281"/><use xlink:href="#socket" x="846" y="392"/></g>
+    <g color="#1566c8"><use xlink:href="#socket" x="391" y="446"/><use xlink:href="#socket" x="756" y="392"/></g>
+    <g color="#253944"><use xlink:href="#socket" x="391" y="611"/><use xlink:href="#socket" x="936" y="392"/></g>
+    <g font-size="23" font-weight="bold">
+      <text x="551" y="134" fill="#b2232b">3V3  →  center</text>
+      <text x="535" y="289" fill="#1255a7">D6  (GPIO9)  →  S</text>
+      <text x="973" y="221" fill="#253944">GND  →  −</text>
+    </g>
+    <path d="M325 220H366L380 206H411" stroke="#718995" fill="none" stroke-width="2"/>
+    <text x="422" y="213" font-size="19" fill="#325663">USB data cable to PC</text>
+    <text x="846" y="700" text-anchor="middle" font-size="20" fill="#385560">10 kΩ pull-up on the module</text>
+    <text x="52" y="800" font-size="20" font-weight="bold">Disconnect USB before wiring.</text>
+    <text x="1188" y="800" text-anchor="end" font-size="20" fill="#a12c31" font-weight="bold">Use 3V3 only. Leave the 5 V VBUS pin free.</text>
+  </g>
+</svg>

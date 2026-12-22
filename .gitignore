@@ -1,0 +1,41 @@
+# Default to local-only. Let Git descend into project directories.
+*
+!*/
+!/.gitignore
+
+# Firmware, host tools, Windows provider, tests and demo source
+!*.ino
+!*.c
+!*.cpp
+!*.h
+!*.hpp
+!*.py
+!*.ps1
+!*.cmd
+!*.rc
+!*.def
+!*.html
+!*.js
+!*.css
+
+# Circuit notes and wiring diagrams
+!circuit.md
+!wiring.svg
+!wiring.png
+!circuit.svg
+!circuit.png
+
+# Exclude generated or private files even when they match above.
+out/
+build/
+dist/
+.pio/
+.venv/
+venv/
+node_modules/
+__pycache__/
+.vscode/
+.idea/
+secrets.*
+arduino_secrets.h
+*.local.*
